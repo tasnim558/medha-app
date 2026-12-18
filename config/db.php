@@ -57,9 +57,10 @@ function getDB(): PDO {
                 INDEX `idx_tuition_teacher` (`teacher_id`),
                 INDEX `idx_tuition_active` (`is_active`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-        } catch (PDOException $e) {
-            die('Database connection failed. Please check config/config.php or config/secrets.php and ensure MySQL is running and database "medha" is imported.');
+                } catch (PDOException $e) {
+            die('Database connection failed: ' . $e->getMessage());
         }
     }
     return $pdo;
 }
+
