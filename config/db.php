@@ -8,18 +8,25 @@ require_once __DIR__ . '/config.php';
 function getDB(): PDO {
     static $pdo = null;
     if ($pdo === null) {
-        $host = trim((string)DB_HOST);
-        $port = (int)DB_PORT;
-        $dbname = trim((string)DB_NAME);
+        $host = trim((string)(defined('DB_HOST') ? DB_HOST : (getenv('DB_HOST') ?: '')));
+        $port = (int)(defined('DB_PORT') ? DB_PORT : (getenv('DB_PORT') ?: 3306));
+        $dbname = trim((string)(defined('DB_NAME') ? DB_NAME : (getenv('DB_NAME') ?: '')));
+        $user = trim((string)(
+            (defined('DB_USER') && DB_USER !== '') ? DB_USER :
+            ((defined('DB_USERNAME') && DB_USERNAME !== '') ? DB_USERNAME :
+            (getenv('DB_USER') ?: (getenv('DB_USERNAME') ?: '')))
+        ));
+        $pass = (string)(defined('DB_PASS') ? DB_PASS : (getenv('DB_PASS') ?: (getenv('DB_PASSWORD') ?: '')));
 
         $dsn = "mysql:host={$host};port={$port};dbname={$dbname};charset=utf8mb4";
         $options = [
             PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES   => false,
+            PDO::ATTR_TIMEOUT            => 5,
         ];
         try {
-            $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
+            $pdo = new PDO($dsn, $user, $pass, $options);
             // Auto-ensure newer tables exist so pages never crash with Fatal error
             $pdo->exec("CREATE TABLE IF NOT EXISTS `assignments` (
                 `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -62,7 +69,13 @@ function getDB(): PDO {
                 INDEX `idx_tuition_active` (`is_active`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         } catch (PDOException $e) {
-            die('Database connection failed: ' . $e->getMessage());
+            die(
+                'Database connection failed: ' . $e->getMessage() .
+                ' | host=' . $host .
+                ' | port=' . $port .
+                ' | db=' . $dbname .
+                ' | user=' . $user
+            );
         }
     }
     return $pdo;
