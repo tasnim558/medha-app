@@ -5,9 +5,12 @@ if (is_logged_in()) redirect_to_dashboard();
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $fullName = trim($_POST['full_name'] ?? '');
-    $email = trim($_POST['email'] ?? '');
+    $email = strtolower(trim($_POST['email'] ?? ''));
     $password = $_POST['password'] ?? '';
-    $phone = trim($_POST['phone'] ?? '');
+    $phone = preg_replace('/\D+/', '', $_POST['phone'] ?? '');
+    if (strpos($phone, '880') === 0 && strlen($phone) === 13) {
+        $phone = '0' . substr($phone, 3);
+    }
     $qualification = trim($_POST['qualification'] ?? '');
     $institution = trim($_POST['institution'] ?? '');
     $studyStatus = trim($_POST['current_study_status'] ?? '');
@@ -30,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $pdo->beginTransaction();
             try {
-                $stmt = $pdo->prepare('INSERT INTO users (role, full_name, email, password_hash, phone) VALUES ("teacher", ?, ?, ?, ?)');
+                $stmt = $pdo->prepare("INSERT INTO users (role, full_name, email, password_hash, phone) VALUES ('teacher', ?, ?, ?, ?)");
                 $stmt->execute([$fullName, $email, password_hash($password, PASSWORD_DEFAULT), $phone]);
                 $uid = (int)$pdo->lastInsertId();
 
@@ -38,13 +41,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt2->execute([$uid, $qualification, $institution, $studyStatus, $subjects, $classes, $experience]);
 
                 $pdo->commit();
-                add_notification($uid, 'Welcome to MEDHA!', 'Your Teacher account is ready. Create a classroom or upload books to the Digital Library.', 'success');
+
+                try {
+                    add_notification($uid, 'Welcome to MEDHA!', 'Your Teacher account is ready. Create a classroom or upload books to the Digital Library.', 'success');
+                } catch (Throwable $ignored) {
+                    // Notification failure should not block registration
+                }
+
                 set_flash('success', 'Teacher registration successful! Please log in.');
                 header('Location: ' . url('login.php'));
                 exit;
             } catch (Exception $e) {
-                $pdo->rollBack();
-                $error = 'Registration failed. Please try again.';
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                $error = 'Registration failed: ' . $e->getMessage();
             }
         }
     }
