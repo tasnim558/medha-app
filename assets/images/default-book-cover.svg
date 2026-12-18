@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520" width="400" height="520">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#6d28d9"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="520" rx="18" fill="url(#bg)"/>
+  <rect x="28" y="28" width="344" height="464" rx="12" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+  <circle cx="200" cy="195" r="64" fill="rgba(255,255,255,0.12)"/>
+  <path d="M160 175 L200 155 L240 175 L240 225 L200 245 L160 225 Z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+  <line x1="200" y1="155" x2="200" y2="245" stroke="#fff" stroke-width="3"/>
+  <text x="200" y="320" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="28" font-weight="800">MEDHA</text>
+  <text x="200" y="352" text-anchor="middle" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="15">DIGITAL LIBRARY</text>
+  <rect x="120" y="390" width="160" height="6" rx="3" fill="rgba(255,255,255,0.35)"/>
+</svg>

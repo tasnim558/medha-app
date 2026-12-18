@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 440" width="600" height="440">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6d28d9"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+  </defs>
+  <circle cx="300" cy="220" r="185" fill="rgba(14,165,233,0.12)"/>
+  <circle cx="330" cy="190" r="135" fill="rgba(109,40,217,0.12)"/>
+  <rect x="130" y="130" width="340" height="210" rx="18" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+  <rect x="150" y="150" width="300" height="150" rx="10" fill="#1e293b"/>
+  <rect x="175" y="175" width="140" height="14" rx="7" fill="url(#g1)"/>
+  <rect x="175" y="202" width="220" height="10" rx="5" fill="#475569"/>
+  <rect x="175" y="222" width="190" height="10" rx="5" fill="#475569"/>
+  <rect x="175" y="248" width="95" height="28" rx="8" fill="#0ea5e9"/>
+  <path d="M100 340 L500 340 L480 365 L120 365 Z" fill="#334155"/>
+  <circle cx="460" cy="120" r="34" fill="url(#g1)"/>
+  <text x="460" y="128" text-anchor="middle" fill="#fff" font-family="Segoe UI, sans-serif" font-size="20" font-weight="800">AI</text>
+</svg>
