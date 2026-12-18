@@ -6,7 +6,7 @@ $pdo = getDB();
 
 $stmt = $pdo->prepare('
     SELECT u.full_name, u.email, c.name AS class_name, ce.joined_at,
-           (SELECT COUNT(*) FROM study_timeline st WHERE st.student_id = u.id AND st.status = "completed") AS completed_goals
+           (SELECT COUNT(*) FROM study_timeline st WHERE st.student_id = u.id AND st.status = \'completed\') AS completed_goals
     FROM classroom_enrollments ce
     JOIN classrooms c ON c.id = ce.classroom_id
     JOIN users u ON u.id = ce.student_id

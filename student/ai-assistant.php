@@ -5,7 +5,7 @@ $pageTitle = t('ai_assistant');
 $pdo = getDB();
 
 $activeChatId = (int)($_GET['chat_id'] ?? 0);
-$chats = $pdo->prepare('SELECT * FROM ai_chats WHERE user_id = ? AND context_type = "global" ORDER BY created_at DESC LIMIT 15');
+$chats = $pdo->prepare("SELECT * FROM ai_chats WHERE user_id = ? AND context_type = 'global' ORDER BY created_at DESC LIMIT 15");
 $chats->execute([$user['id']]);
 $chatList = $chats->fetchAll();
 

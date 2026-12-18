@@ -12,7 +12,7 @@ $stmt = $pdo->prepare('SELECT COUNT(*) FROM classroom_enrollments WHERE student_
 $stmt->execute([$user['id']]);
 $classCount = (int)$stmt->fetchColumn();
 
-$stmt = $pdo->prepare('SELECT COUNT(*) FROM study_timeline WHERE student_id = ? AND status != "completed"');
+$stmt = $pdo->prepare("SELECT COUNT(*) FROM study_timeline WHERE student_id = ? AND status != 'completed'");
 $stmt->execute([$user['id']]);
 $pendingTasks = (int)$stmt->fetchColumn();
 
