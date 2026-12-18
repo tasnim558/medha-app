@@ -12,7 +12,7 @@ define('APP_NAME', 'MEDHA');
 define('APP_TAGLINE', 'Learn Smarter. Grow Better.');
 define('APP_VERSION', '1.0.0');
 
-// Auto-detect Base URL (works on XAMPP /study and InfinityFree root)
+// Auto-detect Base URL (works on XAMPP /study and InfinityFree/Wasmer root)
 $scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
 $rootPath = str_replace('\\', '/', realpath(__DIR__ . '/..'));
 $docRoot = str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT'] ?? ''));
@@ -43,20 +43,53 @@ if (file_exists($envFile)) {
     }
 }
 
-// Database Configuration (XAMPP defaults; override in config/secrets.php for InfinityFree)
+// Helper to read environment variables from $_ENV, $_SERVER, or getenv()
+$env = static function (string $key, string $default = ''): string {
+    if (isset($_ENV[$key]) && $_ENV[$key] !== '') {
+        return (string)$_ENV[$key];
+    }
+    if (isset($_SERVER[$key]) && $_SERVER[$key] !== '') {
+        return (string)$_SERVER[$key];
+    }
+    $val = getenv($key);
+    if ($val !== false && $val !== '') {
+        return (string)$val;
+    }
+    return $default;
+};
+
+// Database Configuration (checks config/secrets.php -> Environment Variables -> XAMPP defaults)
 $secretsFile = __DIR__ . '/secrets.php';
 if (file_exists($secretsFile)) {
     require_once $secretsFile;
 }
-if (!defined('DB_HOST')) define('DB_HOST', '127.0.0.1');
-if (!defined('DB_PORT')) define('DB_PORT', '3307');
-if (!defined('DB_NAME')) define('DB_NAME', 'medha');
-if (!defined('DB_USER')) define('DB_USER', 'root');
-if (!defined('DB_PASS')) define('DB_PASS', '');
+if (!defined('DB_HOST')) {
+    define('DB_HOST', $env('DB_HOST', '127.0.0.1'));
+}
+if (!defined('DB_PORT')) {
+    define('DB_PORT', $env('DB_PORT', '3307'));
+}
+if (!defined('DB_NAME')) {
+    define('DB_NAME', $env('DB_NAME', 'medha'));
+}
+if (!defined('DB_USER')) {
+    $dbUser = $env('DB_USER', '');
+    if ($dbUser === '') {
+        $dbUser = $env('DB_USERNAME', 'root');
+    }
+    define('DB_USER', $dbUser);
+}
+if (!defined('DB_PASS')) {
+    $dbPass = $env('DB_PASS', '');
+    if ($dbPass === '') {
+        $dbPass = $env('DB_PASSWORD', '');
+    }
+    define('DB_PASS', $dbPass);
+}
 
 // Google Gemini API Configuration (Free Tier compatible)
 if (!defined('GEMINI_API_KEY')) {
-    define('GEMINI_API_KEY', getenv('GEMINI_API_KEY') ?: '');
+    define('GEMINI_API_KEY', $env('GEMINI_API_KEY', ''));
 }
 if (!defined('GEMINI_MODEL')) {
     define('GEMINI_MODEL', 'gemini-3.5-flash-lite');
