@@ -8,15 +8,15 @@ require_once __DIR__ . '/config.php';
 function getDB(): PDO {
     static $pdo = null;
     if ($pdo === null) {
-        $host = trim((string)(defined('DB_HOST') ? DB_HOST : (getenv('DB_HOST') ?: '')));
-        $port = (int)(defined('DB_PORT') ? DB_PORT : (getenv('DB_PORT') ?: 3306));
-        $dbname = trim((string)(defined('DB_NAME') ? DB_NAME : (getenv('DB_NAME') ?: '')));
+        $host = trim((string)(defined('DB_HOST') ? DB_HOST : ($_ENV['DB_HOST'] ?? (getenv('DB_HOST') ?: ''))));
+        $port = (int)(defined('DB_PORT') ? DB_PORT : ($_ENV['DB_PORT'] ?? (getenv('DB_PORT') ?: 4000)));
+        $dbname = trim((string)(defined('DB_NAME') ? DB_NAME : ($_ENV['DB_NAME'] ?? (getenv('DB_NAME') ?: ''))));
         $user = trim((string)(
             (defined('DB_USER') && DB_USER !== '') ? DB_USER :
             ((defined('DB_USERNAME') && DB_USERNAME !== '') ? DB_USERNAME :
-            (getenv('DB_USER') ?: (getenv('DB_USERNAME') ?: '')))
+            ($_ENV['DB_USER'] ?? ($_ENV['DB_USERNAME'] ?? (getenv('DB_USER') ?: (getenv('DB_USERNAME') ?: '')))))
         ));
-        $pass = (string)(defined('DB_PASS') ? DB_PASS : (getenv('DB_PASS') ?: (getenv('DB_PASSWORD') ?: '')));
+        $pass = (string)(defined('DB_PASS') ? DB_PASS : ($_ENV['DB_PASS'] ?? ($_ENV['DB_PASSWORD'] ?? (getenv('DB_PASS') ?: (getenv('DB_PASSWORD') ?: '')))));
 
         $dsn = "mysql:host={$host};port={$port};dbname={$dbname};charset=utf8mb4";
         $options = [
@@ -25,6 +25,28 @@ function getDB(): PDO {
             PDO::ATTR_EMULATE_PREPARES   => false,
             PDO::ATTR_TIMEOUT            => 5,
         ];
+
+        // Enable TLS/SSL for TiDB Cloud Serverless & remote MySQL without breaking local XAMPP
+        $isLocal = in_array(strtolower($host), ['localhost', '127.0.0.1', '::1'], true);
+        $sslCa = trim((string)(defined('DB_SSL_CA') ? DB_SSL_CA : ($_ENV['DB_SSL_CA'] ?? (getenv('DB_SSL_CA') ?: ''))));
+        if ($sslCa === '' && !$isLocal) {
+            foreach (['/etc/ssl/certs/ca-certificates.crt', '/etc/ssl/cert.pem', '/etc/pki/tls/certs/ca-bundle.crt'] as $caPath) {
+                if (file_exists($caPath)) {
+                    $sslCa = $caPath;
+                    break;
+                }
+            }
+        }
+        if ($sslCa !== '' && file_exists($sslCa)) {
+            if (defined('PDO::MYSQL_ATTR_SSL_CA')) {
+                $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
+            }
+            if (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
+                $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+            }
+        } elseif (!$isLocal && defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
+            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+        }
         try {
             $pdo = new PDO($dsn, $user, $pass, $options);
             // Auto-ensure newer tables exist so pages never crash with Fatal error

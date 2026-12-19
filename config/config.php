@@ -86,6 +86,9 @@ if (!defined('DB_PASS')) {
     }
     define('DB_PASS', $dbPass);
 }
+if (!defined('DB_SSL_CA')) {
+    define('DB_SSL_CA', $env('DB_SSL_CA', ''));
+}
 
 // Google Gemini API Configuration (Free Tier compatible)
 if (!defined('GEMINI_API_KEY')) {
