@@ -50,6 +50,10 @@ function gemini_request(string $prompt, string $systemInstruction = '', array $i
         ];
     }
 
+    if (!function_exists('curl_init')) {
+        return ['ok' => false, 'error' => 'PHP cURL extension is not enabled on this server.'];
+    }
+
     $lastError = 'Gemini API request failed.';
     foreach ($models as $model) {
         $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key=" . urlencode($apiKey);
